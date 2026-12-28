@@ -1,3 +1,6 @@
+# Respro Medical - deploy the app to GitHub Pages
+# Put this file at: .github/workflows/deploy.yml
+# Works if the repository has index.html, or only respro-medical-app.zip.
 name: Deploy Respro Medical App
 
 on:
@@ -22,16 +25,29 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
       - name: Collect site files
         run: |
-          ls -R
-          INDEX=$(find . -name index.html -not -path "./.git/*" | head -1)
-          if [ -z "$INDEX" ]; then echo "index.html not found. Upload index.html to the repository."; exit 1; fi
-          mkdir /tmp/site
-          rsync -a --exclude='.git' --exclude='.github' "$(dirname "$INDEX")"/ /tmp/site/
+          mkdir -p /tmp/site
+          if [ -f index.html ]; then
+            cp index.html /tmp/site/
+            cp respro-logo.png /tmp/site/ 2>/dev/null || true
+          else
+            ZIP=$(find . -maxdepth 2 -name "*.zip" -not -path "./.git/*" | head -1)
+            if [ -z "$ZIP" ]; then
+              echo "No index.html or zip file found in the repository."
+              exit 1
+            fi
+            unzip -q "$ZIP" -d /tmp/site
+          fi
+          ls -R /tmp/site
+          test -f /tmp/site/index.html
+
       - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/site
+
       - id: deployment
         uses: actions/deploy-pages@v4
