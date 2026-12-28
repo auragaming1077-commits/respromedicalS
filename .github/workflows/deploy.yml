@@ -24,11 +24,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Collect site files
         run: |
-          mkdir site
-          cp index.html respro-logo.png site/
+          ls -R
+          INDEX=$(find . -name index.html -not -path "./.git/*" | head -1)
+          if [ -z "$INDEX" ]; then echo "index.html not found. Upload index.html to the repository."; exit 1; fi
+          mkdir /tmp/site
+          rsync -a --exclude='.git' --exclude='.github' "$(dirname "$INDEX")"/ /tmp/site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: /tmp/site
       - id: deployment
         uses: actions/deploy-pages@v4
