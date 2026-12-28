@@ -1,6 +1,3 @@
-# Respro Medical - deploy the app to GitHub Pages
-# Put this file at: .github/workflows/deploy.yml
-# Works if the repository has index.html, or only respro-medical-app.zip.
 name: Deploy Respro Medical App
 
 on:
@@ -44,6 +41,8 @@ jobs:
           test -f /tmp/site/index.html
 
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
